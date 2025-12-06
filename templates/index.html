@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VEHICLE TRACKING SYSTEM</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Background Video -->
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="/static/traffic_bg.mp4" type="video/mp4">
+  </video>
+  <div class="bg-overlay"></div>
+
+  <!-- Scanline Effect -->
+  <div class="scanline"></div>
+
+  <!-- Main Container -->
+  <div class="holo-container">
+    <!-- Header -->
+    <header class="holo-header">
+      <div class="header-line"></div>
+      <h1 class="glitch" data-text="VEHICLE TRACKING SYSTEM">VEHICLE TRACKING SYSTEM</h1>
+      <div class="header-status">
+        <span class="status-dot"></span>
+        <span>SYSTEM ONLINE</span>
+      </div>
+      <div class="header-line"></div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+      <!-- Left Panel: Controls -->
+      <div class="glass-panel control-panel">
+        <div class="panel-header">
+          <span class="panel-icon">⚙</span>
+          <h2>CONTROL CENTER</h2>
+        </div>
+        
+        <div class="upload-section">
+          <label class="custom-file-upload">
+            <input type="file" id="imageUploader" accept="image/*" />
+            <span class="upload-icon">📁</span>
+            <span>SELECT IMAGE</span>
+          </label>
+          
+          <button id="detectBtn" class="neon-button" disabled>
+            <span class="button-glow"></span>
+            INITIATE SCAN
+          </button>
+          
+          <button id="clearBtn" class="neon-button secondary">
+            <span class="button-glow"></span>
+            CLEAR DATA
+          </button>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label">
+            <span>CONFIDENCE THRESHOLD</span>
+            <span id="confValue" class="control-value">0.25</span>
+          </label>
+          <input id="conf" type="range" value="0.25" min="0.01" max="1" step="0.01" class="holo-slider" />
+          <div class="slider-track"></div>
+        </div>
+
+        <div class="stats-mini">
+          <div class="stat-item">
+            <span class="stat-label">SCAN TIME</span>
+            <span id="scanTime" class="stat-value">--</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">IMAGE SIZE</span>
+            <span id="imageSize" class="stat-value">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Panel: Detection Feed -->
+      <div class="glass-panel detection-panel">
+        <div class="panel-header">
+          <span class="panel-icon">🎯</span>
+          <h2>DETECTION FEED</h2>
+          <div class="recording-indicator">
+            <span class="rec-dot"></span>
+            <span>LIVE</span>
+          </div>
+        </div>
+        
+        <div class="detection-area">
+          <div class="corner-decoration tl"></div>
+          <div class="corner-decoration tr"></div>
+          <div class="corner-decoration bl"></div>
+          <div class="corner-decoration br"></div>
+          
+          <div class="img-wrapper">
+            <img id="inputImage" alt="Upload preview" />
+            <canvas id="overlay"></canvas>
+            <div id="connections"></div>
+          </div>
+          
+          <div class="upload-placeholder" id="uploadPlaceholder">
+            <div class="placeholder-icon">📷</div>
+            <p>AWAITING IMAGE INPUT</p>
+            <div class="pulse-ring"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Radar & Stats -->
+      <div class="glass-panel stats-panel">
+        <div class="panel-header">
+          <span class="panel-icon">📊</span>
+          <h2>ANALYTICS</h2>
+        </div>
+        
+        <!-- Radar Widget -->
+        <div class="radar-widget">
+          <svg class="radar-svg" viewBox="0 0 200 200">
+            <!-- Radar circles -->
+            <circle cx="100" cy="100" r="80" class="radar-circle" />
+            <circle cx="100" cy="100" r="60" class="radar-circle" />
+            <circle cx="100" cy="100" r="40" class="radar-circle" />
+            <circle cx="100" cy="100" r="20" class="radar-circle" />
+            
+            <!-- Radar sweep line -->
+            <line x1="100" y1="100" x2="100" y2="20" class="radar-sweep" />
+            
+            <!-- Center dot -->
+            <circle cx="100" cy="100" r="3" fill="#00ffff" />
+          </svg>
+          
+          <div class="radar-center">
+            <div class="vehicle-count" id="vehicleCount">0</div>
+            <div class="count-label">VEHICLES</div>
+          </div>
+        </div>
+
+        <!-- Detection Log -->
+        <div class="detection-log">
+          <h3>DETECTION LOG</h3>
+          <div id="logEntries" class="log-entries">
+            <div class="log-entry system">System initialized</div>
+          </div>
+        </div>
+
+        <!-- Vehicle Type Breakdown -->
+        <div class="vehicle-breakdown">
+          <h3>VEHICLE TYPES</h3>
+          <div id="vehicleTypes" class="type-list">
+            <div class="type-item">
+              <span class="type-name">CAR</span>
+              <div class="type-bar"><div class="type-fill" data-type="car" style="width: 0%"></div></div>
+              <span class="type-count" data-type="car">0</span>
+            </div>
+            <div class="type-item">
+              <span class="type-name">TRUCK</span>
+              <div class="type-bar"><div class="type-fill" data-type="truck" style="width: 0%"></div></div>
+              <span class="type-count" data-type="truck">0</span>
+            </div>
+            <div class="type-item">
+              <span class="type-name">BUS</span>
+              <div class="type-bar"><div class="type-fill" data-type="bus" style="width: 0%"></div></div>
+              <span class="type-count" data-type="bus">0</span>
+            </div>
+            <div class="type-item">
+              <span class="type-name">MOTORCYCLE</span>
+              <div class="type-bar"><div class="type-fill" data-type="motorcycle" style="width: 0%"></div></div>
+              <span class="type-count" data-type="motorcycle">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Elements -->
+  <audio id="beepSound" preload="auto">
+    <source src="/static/beep.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="scanSound" preload="auto">
+    <source src="/static/scan.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="/static/scripts.js"></script>
+</body>
+</html>

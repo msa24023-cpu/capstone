@@ -1,0 +1,9 @@
+ultralytics>=8.0.0
+fastapi
+uvicorn[standard]
+python-multipart
+jinja2
+aiofiles
+opencv-python-headless
+numpy
+pillow
